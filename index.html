@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Compras Mensal</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f6fa;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #2f3640;
+      color: white;
+    }
+
+    input {
+      width: 90%;
+      padding: 5px;
+      border: none;
+      text-align: center;
+    }
+
+    .total {
+      font-size: 20px;
+      margin-top: 20px;
+      text-align: right;
+    }
+
+    button {
+      margin: 10px 0;
+      padding: 10px;
+      border: none;
+      background: #273c75;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    select {
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🛒 Controle de Compras Mensal</h1>
+
+<select id="filtro" onchange="filtrar()">
+  <option value="">Todos</option>
+  <option value="Proteína">Proteína</option>
+  <option value="Grãos">Grãos</option>
+  <option value="Laticínios">Laticínios</option>
+  <option value="Bebidas">Bebidas</option>
+  <option value="Limpeza">Limpeza</option>
+  <option value="Higiene">Higiene</option>
+  <option value="Padaria">Padaria</option>
+</select>
+
+<button onclick="addLinha()">+ Adicionar Produto</button>
+
+<table id="tabela">
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Produto</th>
+      <th>Marca</th>
+      <th>Apresentação</th>
+      <th>Quantidade</th>
+      <th>Valor (R$)</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div class="total">
+  💰 Total Mensal: R$ <span id="totalGeral">0.00</span>
+</div>
+
+<script>
+let dados = JSON.parse(localStorage.getItem("compras")) || [
+  {tipo:"Proteína", produto:"Ovo branco", marca:"", ap:"", qtd:1, valor:13},
+  {tipo:"Bebidas", produto:"Refrigerante Pepsi", marca:"Pepsi", ap:"2.25L", qtd:1, valor:5.99},
+  {tipo:"Laticínios", produto:"Manteiga", marca:"Doce Herança", ap:"", qtd:1, valor:7.99}
+];
+
+function salvar() {
+  localStorage.setItem("compras", JSON.stringify(dados));
+}
+
+function render() {
+  const tbody = document.querySelector("tbody");
+  tbody.innerHTML = "";
+  let totalGeral = 0;
+
+  dados.forEach((item, i) => {
+    let total = item.qtd * item.valor;
+    totalGeral += total;
+
+    let row = `
+      <tr data-tipo="${item.tipo}">
+        <td><input value="${item.tipo}" onchange="update(${i}, 'tipo', this.value)"></td>
+        <td><input value="${item.produto}" onchange="update(${i}, 'produto', this.value)"></td>
+        <td><input value="${item.marca}" onchange="update(${i}, 'marca', this.value)"></td>
+        <td><input value="${item.ap}" onchange="update(${i}, 'ap', this.value)"></td>
+        <td><input type="number" value="${item.qtd}" onchange="update(${i}, 'qtd', this.value)"></td>
+        <td><input type="number" step="0.01" value="${item.valor}" onchange="update(${i}, 'valor', this.value)"></td>
+        <td>R$ ${total.toFixed(2)}</td>
+      </tr>
+    `;
+    tbody.innerHTML += row;
+  });
+
+  document.getElementById("totalGeral").innerText = totalGeral.toFixed(2);
+  salvar();
+}
+
+function update(i, campo, valor) {
+  if (campo === "qtd" || campo === "valor") {
+    dados[i][campo] = parseFloat(valor) || 0;
+  } else {
+    dados[i][campo] = valor;
+  }
+  render();
+}
+
+function addLinha() {
+  dados.push({tipo:"", produto:"", marca:"", ap:"", qtd:1, valor:0});
+  render();
+}
+
+function filtrar() {
+  let filtro = document.getElementById("filtro").value;
+  let linhas = document.querySelectorAll("tbody tr");
+
+  linhas.forEach(l => {
+    if (!filtro || l.dataset.tipo === filtro) {
+      l.style.display = "";
+    } else {
+      l.style.display = "none";
+    }
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
